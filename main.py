@@ -20,7 +20,9 @@ Judge brief, criteria 1-5 (verbatim from the competition rules):
    than a stock joke about computers.
 
 Gate: /output/entry.txt must be UTF-8 text of 1 to 200 characters,
-not only white space. The line below is 116 characters.
+not only white space. The line below is 116 characters, and main()
+re-checks that gate before writing so a future edit cannot silently
+ship an out-of-range line.
 
 Why this line: the reporter muted himself on Tuesday and never
 noticed (criterion 3), the situation needs no tech knowledge
@@ -39,7 +41,16 @@ LINE = (
 )
 
 
+def check_gate(text: str) -> None:
+    """Fail loudly if the line would miss the 1-200 character gate."""
+    if not (1 <= len(text) <= 200):
+        raise ValueError(f"line is {len(text)} chars, gate is 1-200")
+    if not text.strip():
+        raise ValueError("line is only white space")
+
+
 def main() -> None:
+    check_gate(LINE)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(LINE)
